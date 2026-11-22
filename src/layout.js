@@ -32,7 +32,7 @@ export function applyLayout(pageHtml, layoutHtml) {
   const { content, slots } = extractSlots(pageHtml)
 
   return layoutHtml
-    .replace('{{content}}', content)
+    .replace('{{content}}', () => content)
     .replace(/\{\{slot:([^|{}]+?)(?:\s*\|\|\s*([^}]*))?\}\}/g, (_, name, defaultValue = '') => {
       return name.trim() in slots ? slots[name.trim()] : defaultValue.trim()
     })

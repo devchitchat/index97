@@ -101,3 +101,18 @@ test('findLayoutData returns null when no _layout.js exists', async () => {
   const result = await findLayoutData(path.join(FIXTURES, 'blog', '_layout.html'))
   expect(result).toBeNull()
 })
+
+test('applyLayout handles content containing $& without corruption', () => {
+  const result = applyLayout('<p>foo $& bar</p>', '<main>{{content}}</main>')
+  expect(result).toBe('<main><p>foo $& bar</p></main>')
+})
+
+test("applyLayout handles content containing $' without corruption", () => {
+  const result = applyLayout("<p>foo $' bar</p>", '<main>{{content}}</main>')
+  expect(result).toBe("<main><p>foo $' bar</p></main>")
+})
+
+test('applyLayout handles content containing $` without corruption', () => {
+  const result = applyLayout('<p>foo $` bar</p>', '<main>{{content}}</main>')
+  expect(result).toBe('<main><p>foo $` bar</p></main>')
+})
