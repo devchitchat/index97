@@ -198,14 +198,19 @@ function renderWithChain(template, data, chain) {
     return String(!value)
   })
 
+  // Double-brace FIRST (with negative lookbehind to skip {{{...}}} in template).
+  // This ensures {{var}} in the original template is resolved before raw HTML
+  // is inserted, preventing second-order template injection.
+  result = result.replace(/(?<!\{)\{\{([\w.]+)\}\}/g, (_, keyPath) => {
+    const value = resolveWithChain(scope, keyPath)
+    return value !== undefined && value !== null ? escapeHtml(value) : ''
+  })
+
+  // Triple-brace LAST — raw HTML inserted here is never re-processed by the
+  // double-brace pass above, so {{patterns}} inside inserted content are safe.
   result = result.replace(/\{\{\{([\w.]+)\}\}\}/g, (_, keyPath) => {
     const value = resolveWithChain(scope, keyPath)
     return value !== undefined && value !== null ? String(value) : ''
-  })
-
-  result = result.replace(/\{\{([\w.]+)\}\}/g, (_, keyPath) => {
-    const value = resolveWithChain(scope, keyPath)
-    return value !== undefined && value !== null ? escapeHtml(value) : ''
   })
 
   return result

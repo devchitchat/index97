@@ -116,6 +116,20 @@ test('render outputs empty string for missing {{{variable}}}', () => {
   expect(render('{{{missing}}}', {})).toBe('')
 })
 
+test('render does not substitute {{patterns}} found inside {{{raw}}} inserted content', () => {
+  // A user message containing {{someVar}} is inserted via {{{text}}}.
+  // The template engine must not resolve {{someVar}} against the data scope
+  // after the raw HTML has been injected — that would be second-order injection.
+  const data = { text: '<p>user typed {{title}}</p>', title: 'INJECTED' }
+  expect(render('{{{text}}}', data)).toBe('<p>user typed {{title}}</p>')
+})
+
+test('render resolves {{var}} in the template while leaving {{patterns}} inside {{{raw}}} alone', () => {
+  const data = { title: 'Page', body: '<p>{{title}} should not expand here</p>' }
+  expect(render('<h1>{{title}}</h1>{{{body}}}', data))
+    .toBe('<h1>Page</h1><p>{{title}} should not expand here</p>')
+})
+
 test('render supports nested {{#each}} blocks', () => {
   const tmpl = '{{#each categories}}{{#each items}}{{name}} {{/each}}{{/each}}'
   const data = {
