@@ -86,8 +86,15 @@ function withErrorHandler(handler, pagesDir, dev, securityHeaders, notFoundPage)
     try {
       const response = await handler(req)
       if (response.status >= 400) {
-        const errorPage = await findErrorPage(response.status, pagesDir, pagesDir)
-        if (errorPage) return addSecurityHeaders(await renderErrorPage(errorPage, response.status, '', dev), securityHeaders)
+        // Only substitute an HTML error page when the handler returned an HTML
+        // response (or no content type). JSON/API responses must be passed through
+        // unchanged so clients receive the correct status code, error body, and
+        // headers (e.g. WWW-Authenticate on 401).
+        const contentType = response.headers.get('Content-Type') ?? ''
+        if (!contentType || contentType.includes('text/html')) {
+          const errorPage = await findErrorPage(response.status, pagesDir, pagesDir)
+          if (errorPage) return addSecurityHeaders(await renderErrorPage(errorPage, response.status, '', dev), securityHeaders)
+        }
       }
       return addSecurityHeaders(response, securityHeaders)
     } catch (err) {
